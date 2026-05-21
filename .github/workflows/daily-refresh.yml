@@ -1,0 +1,31 @@
+name: Daily gaming intel refresh
+
+on:
+  schedule:
+    - cron: "0 8 * * *"   # 8:00am UTC every day (9am UK winter / 9am BST summer)
+  workflow_dispatch:       # allows manual trigger from GitHub UI anytime
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Run intel refresh
+        env:
+          IGDB_CLIENT_ID:     ${{ secrets.IGDB_CLIENT_ID }}
+          IGDB_ACCESS_TOKEN:  ${{ secrets.IGDB_ACCESS_TOKEN }}
+          ANTHROPIC_API_KEY:  ${{ secrets.ANTHROPIC_API_KEY }}
+          NOTION_TOKEN:       ${{ secrets.NOTION_TOKEN }}
+          NOTION_DATABASE_ID: ${{ secrets.NOTION_DATABASE_ID }}
+        run: python run.py
